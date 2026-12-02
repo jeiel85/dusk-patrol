@@ -140,6 +140,14 @@ function sphereInFrustum(x, y, z, r) {
   return true;
 }
 
+/* ---------- records ---------- */
+// Best score and wave live in localStorage. Private windows and blocked site
+// data make setItem throw; return false so the results screen can say so.
+function saveRecord(key, value) {
+  try { localStorage.setItem(key, String(value)); return true; }
+  catch (e) { console.warn('DUSK PATROL: could not save ' + key, e); return false; }
+}
+
 /* ---------- color ---------- */
 function rgb(hex) {
   const n = parseInt(hex.replace('#', ''), 16);

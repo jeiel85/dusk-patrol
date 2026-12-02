@@ -5,7 +5,7 @@
 'use strict';
 
 const game = {
-  state: 'title', time: 0, score: 0, best: 0, newBest: false,
+  state: 'title', time: 0, score: 0, best: 0, newBest: false, bestUnsaved: false,
   hull: 100, shield: 40, shieldT: 0,
   kills: 0, missilesFired: 0, missileHits: 0,
   combo: 1, comboKills: 0, comboT: 0, bestCombo: 1,
@@ -445,8 +445,12 @@ function endGame() {
   if (game.score > game.best) {
     game.best = game.score;
     game.newBest = true;
-    try { localStorage.setItem('duskPatrolBest', String(game.best)); } catch (e) { }
+    game.bestUnsaved = true;
   }
+  // Write the record, or retry one an earlier run could not save: the unsaved
+  // flags outlive restarts because the records they describe do too.
+  if (game.bestUnsaved) game.bestUnsaved = !saveRecord('duskPatrolBest', game.best);
+  if (campaign.bestWaveUnsaved) campaign.bestWaveUnsaved = !saveRecord('duskPatrolBestWave', campaign.bestWave);
   game.camAngle = Math.atan2(cam.pos[2] - plane.pos[2], cam.pos[0] - plane.pos[0]);
   audio.gameOver();
 }

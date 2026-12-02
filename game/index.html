@@ -209,6 +209,14 @@ function sphereInFrustum(x, y, z, r) {
   return true;
 }
 
+/* ---------- records ---------- */
+// Best score and wave live in localStorage. Private windows and blocked site
+// data make setItem throw; return false so the results screen can say so.
+function saveRecord(key, value) {
+  try { localStorage.setItem(key, String(value)); return true; }
+  catch (e) { console.warn('DUSK PATROL: could not save ' + key, e); return false; }
+}
+
 /* ---------- color ---------- */
 function rgb(hex) {
   const n = parseInt(hex.replace('#', ''), 16);
@@ -1757,7 +1765,7 @@ function defaultMods() {
 const campaign = {
   wave: 0, phase: 'idle', queue: [], spawnT: 0, interT: 0,
   offers: [], picks: {}, bossWave: false, boss: null,
-  bestWave: 0, cleared: 0
+  bestWave: 0, bestWaveUnsaved: false, cleared: 0
 };
 try { campaign.bestWave = parseInt(localStorage.getItem('duskPatrolBestWave') || '0', 10) || 0; } catch (e) { }
 
@@ -1824,7 +1832,7 @@ function updateCampaign(dt) {
       campaign.cleared = campaign.wave;
       if (campaign.wave > campaign.bestWave) {
         campaign.bestWave = campaign.wave;
-        try { localStorage.setItem('duskPatrolBestWave', String(campaign.bestWave)); } catch (e) { }
+        campaign.bestWaveUnsaved = !saveRecord('duskPatrolBestWave', campaign.bestWave);
       }
       game.shake = Math.max(game.shake, 0.18);
       audio.waveClear();
@@ -2772,7 +2780,7 @@ const audio = {
 'use strict';
 
 const game = {
-  state: 'title', time: 0, score: 0, best: 0, newBest: false,
+  state: 'title', time: 0, score: 0, best: 0, newBest: false, bestUnsaved: false,
   hull: 100, shield: 40, shieldT: 0,
   kills: 0, missilesFired: 0, missileHits: 0,
   combo: 1, comboKills: 0, comboT: 0, bestCombo: 1,
@@ -3212,8 +3220,12 @@ function endGame() {
   if (game.score > game.best) {
     game.best = game.score;
     game.newBest = true;
-    try { localStorage.setItem('duskPatrolBest', String(game.best)); } catch (e) { }
+    game.bestUnsaved = true;
   }
+  // Write the record, or retry one an earlier run could not save: the unsaved
+  // flags outlive restarts because the records they describe do too.
+  if (game.bestUnsaved) game.bestUnsaved = !saveRecord('duskPatrolBest', game.best);
+  if (campaign.bestWaveUnsaved) campaign.bestWaveUnsaved = !saveRecord('duskPatrolBestWave', campaign.bestWave);
   game.camAngle = Math.atan2(cam.pos[2] - plane.pos[2], cam.pos[0] - plane.pos[0]);
   audio.gameOver();
 }
@@ -4598,8 +4610,10 @@ function drawResultsScreen() {
     drawTextR(v, 404, ry, COL.bone, 1, 0);
     ry += 15;
   }
-  if (game.newBest && game.score > 0) drawTextC('NEW BEST SCORE', 240, 162, COL.amber, 1, 0);
-  else drawTextC('BEST WAVE ' + campaign.bestWave, 240, 162, COL.dim, 1, 0);
+  const record = game.newBest && game.score > 0 ? 'NEW BEST SCORE' : 'BEST WAVE ' + campaign.bestWave;
+  // a record that could not be written (private window, blocked storage) is gone on reload
+  if (game.bestUnsaved || campaign.bestWaveUnsaved) drawTextC(record + ' - NOT SAVED (STORAGE BLOCKED)', 240, 162, COL.red, 1, 0);
+  else drawTextC(record, 240, 162, game.newBest && game.score > 0 ? COL.amber : COL.dim, 1, 0);
 
   hud.fillStyle = 'rgba(255,180,92,0.25)';
   hud.fillRect(74, 176, 332, 1);
