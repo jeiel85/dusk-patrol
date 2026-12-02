@@ -133,7 +133,7 @@ function updateCampaign(dt) {
       campaign.cleared = campaign.wave;
       if (campaign.wave > campaign.bestWave) {
         campaign.bestWave = campaign.wave;
-        try { localStorage.setItem('duskPatrolBestWave', String(campaign.bestWave)); } catch (e) { }
+        if (!saveRecord('duskPatrolBestWave', campaign.bestWave)) game.saveFailed = true;
       }
       game.shake = Math.max(game.shake, 0.18);
       audio.waveClear();

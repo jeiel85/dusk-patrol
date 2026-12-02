@@ -814,8 +814,10 @@ function drawResultsScreen() {
     drawTextR(v, 404, ry, COL.bone, 1, 0);
     ry += 15;
   }
-  if (game.newBest && game.score > 0) drawTextC('NEW BEST SCORE', 240, 162, COL.amber, 1, 0);
-  else drawTextC('BEST WAVE ' + campaign.bestWave, 240, 162, COL.dim, 1, 0);
+  const record = game.newBest && game.score > 0 ? 'NEW BEST SCORE' : 'BEST WAVE ' + campaign.bestWave;
+  // a record that could not be written (private window, blocked storage) is gone on reload
+  if (game.saveFailed) drawTextC(record + ' - NOT SAVED (STORAGE BLOCKED)', 240, 162, COL.red, 1, 0);
+  else drawTextC(record, 240, 162, game.newBest && game.score > 0 ? COL.amber : COL.dim, 1, 0);
 
   hud.fillStyle = 'rgba(255,180,92,0.25)';
   hud.fillRect(74, 176, 332, 1);
