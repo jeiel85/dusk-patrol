@@ -5,7 +5,7 @@
 'use strict';
 
 const game = {
-  state: 'title', time: 0, score: 0, best: 0, newBest: false, saveFailed: false,
+  state: 'title', time: 0, score: 0, best: 0, newBest: false, bestUnsaved: false,
   hull: 100, shield: 40, shieldT: 0,
   kills: 0, missilesFired: 0, missileHits: 0,
   combo: 1, comboKills: 0, comboT: 0, bestCombo: 1,
@@ -423,7 +423,7 @@ function startGame() {
   game.state = 'play';
   game.score = 0; game.kills = 0; game.missilesFired = 0; game.missileHits = 0;
   game.combo = 1; game.comboKills = 0; game.comboT = 0; game.bestCombo = 1;
-  game.camMode = 0; game.newBest = false; game.saveFailed = false; game.shake = 0; game.lock = null;
+  game.camMode = 0; game.newBest = false; game.shake = 0; game.lock = null;
   game.camAngle = 0; game.hitFlash = 0; game.startedAt = game.time;
   game.mods = defaultMods();
   game.hull = game.mods.hullMax; game.shield = game.mods.shieldMax; game.shieldT = 0;
@@ -445,8 +445,12 @@ function endGame() {
   if (game.score > game.best) {
     game.best = game.score;
     game.newBest = true;
-    if (!saveRecord('duskPatrolBest', game.best)) game.saveFailed = true;
+    game.bestUnsaved = true;
   }
+  // Write the record, or retry one an earlier run could not save: the unsaved
+  // flags outlive restarts because the records they describe do too.
+  if (game.bestUnsaved) game.bestUnsaved = !saveRecord('duskPatrolBest', game.best);
+  if (campaign.bestWaveUnsaved) campaign.bestWaveUnsaved = !saveRecord('duskPatrolBestWave', campaign.bestWave);
   game.camAngle = Math.atan2(cam.pos[2] - plane.pos[2], cam.pos[0] - plane.pos[0]);
   audio.gameOver();
 }

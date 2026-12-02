@@ -66,7 +66,7 @@ function defaultMods() {
 const campaign = {
   wave: 0, phase: 'idle', queue: [], spawnT: 0, interT: 0,
   offers: [], picks: {}, bossWave: false, boss: null,
-  bestWave: 0, cleared: 0
+  bestWave: 0, bestWaveUnsaved: false, cleared: 0
 };
 try { campaign.bestWave = parseInt(localStorage.getItem('duskPatrolBestWave') || '0', 10) || 0; } catch (e) { }
 
@@ -133,7 +133,7 @@ function updateCampaign(dt) {
       campaign.cleared = campaign.wave;
       if (campaign.wave > campaign.bestWave) {
         campaign.bestWave = campaign.wave;
-        if (!saveRecord('duskPatrolBestWave', campaign.bestWave)) game.saveFailed = true;
+        campaign.bestWaveUnsaved = !saveRecord('duskPatrolBestWave', campaign.bestWave);
       }
       game.shake = Math.max(game.shake, 0.18);
       audio.waveClear();

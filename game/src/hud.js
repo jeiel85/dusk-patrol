@@ -816,7 +816,7 @@ function drawResultsScreen() {
   }
   const record = game.newBest && game.score > 0 ? 'NEW BEST SCORE' : 'BEST WAVE ' + campaign.bestWave;
   // a record that could not be written (private window, blocked storage) is gone on reload
-  if (game.saveFailed) drawTextC(record + ' - NOT SAVED (STORAGE BLOCKED)', 240, 162, COL.red, 1, 0);
+  if (game.bestUnsaved || campaign.bestWaveUnsaved) drawTextC(record + ' - NOT SAVED (STORAGE BLOCKED)', 240, 162, COL.red, 1, 0);
   else drawTextC(record, 240, 162, game.newBest && game.score > 0 ? COL.amber : COL.dim, 1, 0);
 
   hud.fillStyle = 'rgba(255,180,92,0.25)';
